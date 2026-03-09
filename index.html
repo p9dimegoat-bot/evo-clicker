@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Evolution Clicker</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+
+        body {
+            margin: 0;
+            background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+            font-family: Poppins;
+            color: white;
+            text-align: center;
+        }
+
+        #title {
+            font-family: Orbitron;
+            font-size: 46px;
+            margin-top: 20px;
+        }
+
+        #topbar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 10px;
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.08);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        #creature {
+            font-size: 80px;
+            margin-top: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            #creature:active {
+                transform: scale(1.2);
+            }
+
+        #stage {
+            font-size: 26px;
+            margin-top: 10px;
+        }
+
+        #planet {
+            margin-top: 40px;
+            font-size: 22px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #00aaff;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        #paths {
+            margin-top: 30px;
+        }
+
+        .path {
+            background: rgba(255,255,255,0.08);
+            display: inline-block;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="title">EVOLUTION CLICKER</div>
+
+    <div id="topbar">
+
+        <div class="panel">DNA: <span id="dna">0</span></div>
+
+        <div class="panel">Stage: <span id="stage">Cell</span></div>
+
+        <div class="panel">Planet: <span id="planetLevel">0</span></div>
+
+    </div>
+
+    <div id="creature">🦠</div>
+
+    <div id="planet">
+
+        <button onclick="buildPlanet()">Build Planet (Cost 200 DNA)</button>
+
+    </div>
+
+    <div id="paths">
+
+        <h2>Choose Evolution Path</h2>
+
+        <div class="path" onclick="choosePath('animal')">
+            🐾 Animal Path
+        </div>
+
+        <div class="path" onclick="choosePath('tech')">
+            🤖 Technology Path
+        </div>
+
+        <div class="path" onclick="choosePath('cosmic')">
+            🌌 Cosmic Path
+        </div>
+
+    </div>
+
+    <div id="saveResetButtons">
+        <button onclick="saveGame()">💾 Save Game</button>
+        <button onclick="resetGame()">🗑️ Reset Game</button>
+    </div>
+
+    <script>
+
+        // GAME VARIABLES
+        let dna = 0;
+        let clickPower = 1;
+        let auto = 0;
+
+        let stage = 0;
+        let planetLevel = 0;
+        let path = "none";
+
+        const animalStages = ["🦠","🐟","🐒","🧑","🦸","🐉"];
+        const techStages = ["🦠","🔬","🤖","🛰","🚀","🧠"];
+        const cosmicStages = ["🦠","🌑","🌍","🌟","🌌","✨"];
+
+        // --- UI UPDATES ---
+        function updateUI(){
+        document.getElementById("dna").innerText = dna;
+        document.getElementById("planetLevel").innerText = planetLevel;
+        }
+
+        document.getElementById("creature").onclick = function(){
+        dna += clickPower;
+        animateCreature();
+        checkEvolution();
+        updateUI();
+        }
+
+        function animateCreature(){
+        let c = document.getElementById("creature");
+        c.style.transform = "scale(1.3)";
+        setTimeout(()=>{
+        c.style.transform = "scale(1)";
+        }, 150);
+        }
+
+        function choosePath(p){
+        if(path === "none"){
+        path = p;
+        alert("Path chosen: " + p);
+        }
+        }
+
+        function checkEvolution(){
+        let stages;
+        if(path === "animal") stages = animalStages;
+        if(path === "tech") stages = techStages;
+        if(path === "cosmic") stages = cosmicStages;
+
+        if(!stages) return;
+
+        if(stage < stages.length-1){
+        let cost = (stage+1)*100;
+        if(dna >= cost){
+        dna -= cost;
+        stage++;
+        document.getElementById("stage").innerText = stage;
+        document.getElementById("creature").innerText = stages[stage];
+        }
+        }
+        }
+
+        function buildPlanet(){
+        if(dna >= 200){
+        dna -= 200;
+        planetLevel++;
+        auto += planetLevel;
+        updateUI();
+        }
+        }
+
+        // AUTO DNA PER SECOND
+        setInterval(function(){
+        dna += auto;
+        updateUI();
+        }, 1000);
+
+        // --- SAVE / LOAD SYSTEM ---
+        function saveGame() {
+        const saveData = {
+        dna: dna,
+        stage: stage,
+        planetLevel: planetLevel,
+        path: path,
+        auto: auto
+        };
+        localStorage.setItem("evolutionClickerSave", JSON.stringify(saveData));
+        alert("Game Saved ✅");
+        }
+
+        function loadGame() {
+        const saved = JSON.parse(localStorage.getItem("evolutionClickerSave"));
+        if(saved){
+        dna = saved.dna || 0;
+        stage = saved.stage || 0;
+        planetLevel = saved.planetLevel || 0;
+        path = saved.path || "none";
+        auto = saved.auto || 0;
+
+        // Update creature emoji based on stage
+        let stages;
+        if(path === "animal") stages = animalStages;
+        if(path === "tech") stages = techStages;
+        if(path === "cosmic") stages = cosmicStages;
+
+        if(stages && stage < stages.length){
+        document.getElementById("creature").innerText = stages[stage];
+        }
+
+        document.getElementById("stage").innerText = stage;
+        updateUI();
+        }
+        }
+
+        function resetGame() {
+        if(confirm("Are you sure you want to reset your game? All progress will be lost.")){
+        dna = 0;
+        stage = 0;
+        planetLevel = 0;
+        path = "none";
+        auto = 0;
+        document.getElementById("creature").innerText = "🦠";
+        document.getElementById("stage").innerText = "Cell";
+        updateUI();
+        localStorage.removeItem("evolutionClickerSave");
+        }
+        }
+
+        // AUTO SAVE EVERY 5 SECONDS
+        setInterval(saveGame, 5000);
+
+        // LOAD GAME ON START
+        window.onload = loadGame;
+
+    </script>
+
+</body>
+</html>
